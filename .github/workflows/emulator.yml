@@ -13,9 +13,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - run: |
+      - env:
+          KS64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/key.p12"; export KEYSTORE="$RUNNER_TEMP/key.p12"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
-          ./apk.sh
+          ./apk.sh; mv Talk-or-Boom.apk new.apk
+          sed -i 's/versionCode="[0-9]*"/versionCode="1"/; s/versionName="[^"]*"/versionName="0.0.1"/' android/AndroidManifest.xml
+          ./apk.sh; mv Talk-or-Boom.apk old.apk; mv new.apk Talk-or-Boom.apk; rm -f "$RUNNER_TEMP/key.p12"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
@@ -25,7 +31,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: ./tools/emulator.sh
+          script: ./tools/emulator.sh && ./tools/update-test.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: emu, path: emu }
