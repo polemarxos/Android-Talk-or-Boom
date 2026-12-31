@@ -1,0 +1,3 @@
+dl(){ [ -s /tmp/$2.mp3 ] || { for k in 1 2 3; do P=$(curl -sL https://freesound.org/s/$1/); U=$(echo "$P" | grep -oE 'https://cdn.freesound.org/previews/[^"]+hq.mp3'|head -1); [ -n "$U" ] && break; sleep 3; done; echo "$1 $(echo "$P" | grep -oE 'creativecommons.org/[a-z]+/[a-z0-9/.]+'|head -1)"; curl -s -o /tmp/$2.mp3 "$U"; }
+S=$(python3 -c "print('%.2f'%max(0.05,$3-.15))"); ffmpeg -v error -y -i /tmp/$2.mp3 -ac 1 -af "silenceremove=start_periods=1:start_threshold=-45dB,atrim=0:$3,loudnorm=I=-15,afade=t=out:st=$S:d=0.15" -ar 44100 -b:a 80k web/snd/$2.mp3; }
+dl 348225 switch 0.5; dl 131599 breaker 0.9; dl 800081 snip 0.7; dl 678254 dial 0.35; dl 491111 key 1.2; dl 778444 button 0.4; dl 853286 spark 1.2; dl 388329 boom 4.8

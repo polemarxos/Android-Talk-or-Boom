@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Talk or Boom</title>
+<meta name="claude:search" content="Co-op party game in Greek for two phones. One player sees a photorealistic movie-style bomb on a living room table, the other reads a military-style manual that changes every game, and they defuse it by talking before the timer runs out. Bomb defusal game with eight fictional puzzles: wires, keypad, switches, pressure gauge, oscilloscope, red button with key, circuit board and rotary selector.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/*FONTS*/
+:root{--red:#b5151b;--steel:#2b2f31;--pale:#ece8df;--olive:#4d5a34}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#120c08;color:var(--pale);font:18px/1.35 "Sofia Sans Condensed",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[data-a]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2{font-weight:900;line-height:1.02;margin:0;letter-spacing:-.005em}
+p{margin:0}svg{display:block}
+#app{height:100%;display:flex;flex-direction:column;max-width:600px;margin:auto;position:relative;overflow:hidden;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:#120c08 var(--wood,url(img/wood.webp)) center/cover}
+.btn{display:block;width:100%;min-height:56px;padding:10px 18px;border-radius:8px;background:linear-gradient(#53585b,#33383a);box-shadow:inset 0 1px 0 #8a9194,inset 0 -2px 0 #1b1e1f,0 3px 8px #000a;font-weight:700;font-size:21px;text-align:center}
+.btn.r{background:linear-gradient(#cf2027,#8f0f14);box-shadow:inset 0 1px 0 #ff7d7d,inset 0 -2px 0 #5a070a,0 3px 8px #000a}
+.btn:active{filter:brightness(.8);transform:translateY(2px)}
+.btn small{display:block;font-weight:400;font-size:16px;opacity:.9}
+.lnk{min-height:44px;padding:8px 14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.home{flex:1;display:flex;flex-direction:column;justify-content:space-between;background:#120c08 var(--hero,url(img/hero.webp)) 50% 42%/cover;min-height:0;position:relative}
+.home h1{font-size:clamp(44px,14vw,74px);text-align:center;padding:26px 14px 60px;color:#fff;text-shadow:0 2px 14px #000;background:linear-gradient(#0b0705e0,#0b070500)}
+.home .panel{padding:60px 18px 16px;display:grid;gap:12px;background:linear-gradient(#0b070500,#0b0705e8 26%,#0b0705);position:relative;z-index:2}
+.home .panel p{text-align:center;font-size:19px}
+.home.boom{background-image:linear-gradient(#1a0500b0,#000000d0),var(--hero,url(img/hero.webp))}
+.home canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scr{flex:1;overflow-y:auto;padding:22px 16px;display:flex;flex-direction:column;background:#0009}
+.scr::before,.scr::after{content:'';flex:1}
+.card{background:linear-gradient(#34393b,#212527);border-radius:12px;padding:22px 18px 14px;box-shadow:inset 0 1px 0 #7b8285,0 12px 34px #000c;display:grid;gap:13px}
+.card h2{font-size:32px}
+.lv{display:grid;gap:11px}
+.lv .btn{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
+.dig{font-family:"Fira Mono",monospace;font-weight:700}
+.code{font-family:"Fira Mono",monospace;font-weight:700;font-size:clamp(40px,13vw,62px);text-align:center;line-height:1.35;color:#ff3b2f;background:#0b0403;border-radius:8px;box-shadow:inset 0 2px 8px #000;text-shadow:0 0 14px #ff1a0f99}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pad .btn{padding:4px}.pad .dig{font-size:27px}
+.bomb{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bomb>svg.case{width:100%;height:100%}
+.hd{width:100%;flex:none;box-shadow:0 5px 14px #000b;z-index:1}
+.modw{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:6px 0}
+.modw svg{max-width:100%;max-height:100%;aspect-ratio:1;width:100%;filter:none;border-radius:6px;box-shadow:0 10px 26px #000c}
+.ft{width:100%;flex:none;padding:8px 14px 14px;display:grid;gap:9px;background:linear-gradient(#0000,#000a)}
+.ft p{text-align:center;font-size:19px;text-shadow:0 1px 4px #000}
+[data-a],[data-h],[data-t]{cursor:pointer}[data-h]{touch-action:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#3d4a2b,#242d18);border-radius:16px 16px 0 0;padding:14px 16px 18px;box-shadow:inset 0 1px 0 #8b9a6d,0 -14px 44px #000;display:grid;gap:12px;z-index:5;animation:up .25s}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .who{display:flex;gap:14px;align-items:center}.sheet .who img{width:104px;height:92px;object-fit:contain;flex:none}
+.sheet .q{font-size:25px;font-weight:700;line-height:1.1}
+.bar{height:8px;border-radius:4px;background:#0008;overflow:hidden}.bar i{display:block;height:100%;background:#ff3b2f}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.flash{position:absolute;inset:0;background:#ff1a10;opacity:0;pointer-events:none;z-index:6}
+.flash.on{animation:fl .55s}@keyframes fl{0%{opacity:.7}to{opacity:0}}
+.shake{animation:sh .35s}@keyframes sh{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.dlg{position:absolute;inset:0;background:#000b;z-index:9;display:grid;place-items:center;padding:20px}
+.dlg .card{width:100%;max-width:380px}
+/* εγχειρίδιο */
+.man{flex:1;min-height:0;display:flex;flex-direction:column;background:#e3dcc6;color:#191713;font:17px/1.36 Tinos,serif}
+.man header{background:var(--olive);color:#fff;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:"Sofia Sans Condensed";box-shadow:0 2px 8px #0006}
+.man header button{min-height:44px;padding:0 14px;border-radius:6px;background:#2f3820;font-weight:700}
+.man main{flex:1;overflow-y:auto;padding:18px 16px 34px;display:flex;flex-direction:column;gap:14px;background:radial-gradient(circle at 88% 6%,#b7986a55 0,#b7986a30 13%,transparent 14%),linear-gradient(90deg,#c9bd9b 0,transparent 5% 95%,#c9bd9b)}
+.man h2{font:900 34px/1 "Sofia Sans Condensed";border-bottom:3px solid #191713;padding-bottom:8px}
+.man img{display:block}
+.fig{filter:grayscale(1) contrast(1.12) brightness(1.18);border:1.5px solid #191713;mix-blend-mode:multiply}
+.lead{display:grid;grid-template-columns:118px 1fr;gap:13px;align-items:start}.lead img{width:118px}
+.toc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.toc button{font:700 17px/1.1 "Sofia Sans Condensed";text-align:center}
+.toc img{width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:5px}
+.toc .rad{object-fit:contain;padding:8px}
+.man ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.man ol li{counter-increment:n;border-bottom:1px solid #8d8468;padding:10px 4px 10px 34px;position:relative}
+.man ol li::before{content:counter(n)'.';position:absolute;left:4px;font-weight:700}
+.man table{width:100%;border-collapse:collapse;line-height:1.2}
+.man td,.man th{padding:9px 5px;border:1px solid #6f674f;text-align:center;vertical-align:middle}
+.man th{background:#cfc6a9;font:700 16px/1.1 "Sofia Sans Condensed"}
+.man td.dig,.man .dig{font-size:18px}
+.note{border:2px solid #191713;padding:10px 12px}.note b:first-child{font:900 18px "Sofia Sans Condensed"}
+.wv{width:70px;height:34px;margin:auto}
+.cs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cs div{position:relative;border:1px solid #6f674f;background:#2e5a35}.cs img{width:100%}
+.cs i{position:absolute;left:0;top:0;background:#191713;color:#fff;font:700 15px/22px "Sofia Sans Condensed";width:22px;text-align:center}
+.sg{width:22px;height:34px;margin:auto}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<radialGradient id="gr"><stop offset="0" stop-color="#ff2a1a" stop-opacity=".75"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gg"><stop offset="0" stop-color="#2cff52" stop-opacity=".7"/><stop offset="1" stop-color="#2cff52" stop-opacity="0"/></radialGradient>
+<radialGradient id="gy"><stop offset="0" stop-color="#ffb01a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb01a" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<div id="app"></div>
+<script src="snd.js"></script>
+<script>
+{
+'use strict';
+const VER=2;
+const $=s=>document.querySelector(s), app=$('#app');
+/* ---------- τυχαία από κωδικό ---------- */
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>{let a=hash(seed);const f=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  for(let i=0;i<5;i++)f();
+  return{f,i:n=>Math.floor(f()*n),p:a=>a[Math.floor(f()*a.length)],s:a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}}};
+const chk=c=>hash('σαλόνι'+VER+c)%10;
+const mkCode=l=>{const c=l+String(Math.floor(Math.random()*10000)).padStart(4,'0');return c+chk(c)};
+const okCode=c=>/^[1-4]\d{5}$/.test(c)&&chk(c.slice(0,5))===+c[5];
+const LV={1:{n:'Για αρχή',m:3,t:300,k:3},2:{n:'Κανονική',m:4,t:360,k:3},3:{n:'Δύσκολη',m:6,t:480,k:3,tel:1},4:{n:'Εφιάλτης',m:8,t:540,k:2,tel:1}};
+
+/* ---------- εικόνες: κάθε γρίφος είναι 1×1 με κέντρο το 0,0, και στο svg 1000×1000 ---------- */
+const X=x=>+(500+x*1000).toFixed(1),Y=y=>+(500-y*1000).toFixed(1);
+const pic=(n,x0,y0,x1,y1,k='')=>`<image href="img/${n}.webp" x="${X(x0)}" y="${Y(y1)}" width="${((x1-x0)*1000).toFixed(1)}" height="${((y1-y0)*1000).toFixed(1)}" preserveAspectRatio="none" ${k}/>`;
+const base=n=>`<image href="img/${n}.webp" width="1000" height="1000"/>`;
+const hit=(a,x0,y0,x1,y1,l,k='data-a')=>`<rect ${k}="${a}" role="button" aria-label="${l}" x="${X(x0)}" y="${Y(y1)}" width="${((x1-x0)*1000).toFixed(1)}" height="${((y1-y0)*1000).toFixed(1)}" fill="transparent"/>`;
+const led=(c,x,y,s=1)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${95*s}" fill="url(#g${c})"/>`+pic('l_'+c,x-.05*s,y-.05*s,x+.05*s,y+.05*s);
+const ts=(s,x,y,z,k='')=>`<text x="${X(x)}" y="${Y(y)}" font-size="${z}" text-anchor="middle" dominant-baseline="central" ${k}>${s}</text>`;
+const MONO='font-family="Fira Mono" font-weight="700"',BOLD='font-family="Sofia Sans Condensed" font-weight="900"';
+const fig=n=>`<img class="fig" src="img/${n}.webp" alt="">`;
+
+const COL={r:'κόκκινο',b:'μπλε',y:'κίτρινο',w:'άσπρο',k:'μαύρο',g:'πράσινο'},COLP={r:'κόκκινα',b:'μπλε',y:'κίτρινα',w:'άσπρα',k:'μαύρα',g:'πράσινα'};
+const ENV=[
+ {t:'ο σειριακός αριθμός τελειώνει σε μονό ψηφίο',f:v=>v.ser%2===1},
+ {t:'ο σειριακός αριθμός τελειώνει σε ζυγό ψηφίο',f:v=>v.ser%2===0},
+ {t:'η ταμπέλα με το θαυμαστικό είναι κόκκινη',f:v=>v.seal},
+ {t:'η ταμπέλα με το θαυμαστικό είναι κίτρινη',f:v=>!v.seal},
+ {t:'υπάρχουν δύο ή περισσότερες μπαταρίες',f:v=>v.bat>1},
+ {t:'υπάρχει μία μπαταρία ή καμία',f:v=>v.bat<2}];
+const envText=i=>`Αν ${ENV[i].t}`;
+
+/* ---------- 1. καλώδια ---------- */
+const wires={id:'wires',n:'Καλώδια',hint:'Πάτα ένα καλώδιο για να το κόψεις',
+ man(r){
+  const cs=r.s(Object.keys(COL)),cn=(w,c)=>w.filter(x=>x===c).length,nm=c=>COL[c];
+  const pos=[['το πρώτο',()=>0],['το δεύτερο',()=>1],['το τρίτο',()=>2],['το προτελευταίο',w=>w.length-2],['το τελευταίο',w=>w.length-1]];
+  const [a,b,c,d,e]=cs;
+  let P=[
+   {t:`Αν δεν υπάρχει ${nm(a)}`,f:w=>!cn(w,a),o:pos},
+   {t:`Αν υπάρχουν δύο ή περισσότερα ${COLP[b]}`,f:w=>cn(w,b)>1,o:[['το τελευταίο '+nm(b),w=>w.lastIndexOf(b)],['το πρώτο '+nm(b),w=>w.indexOf(b)]]},
+   {t:`Αν το τελευταίο είναι ${nm(c)}`,f:w=>w[w.length-1]===c,o:pos},
+   {t:`Αν υπάρχει ακριβώς ένα ${nm(d)}`,f:w=>cn(w,d)===1,o:[['το '+nm(d),w=>w.indexOf(d)],...pos]},
+   {t:`Αν το πρώτο είναι ${nm(e)}`,f:w=>w[0]===e,o:pos},
+   {t:'Αν δύο ίδια χρώματα είναι το ένα κάτω από το άλλο',f:w=>w.some((x,i)=>i&&x===w[i-1]),o:pos}];
+  const env=r.s([r.i(2),2+r.i(2),4+r.i(2)]).slice(0,2).map(i=>({t:envText(i),f:(w,v)=>ENV[i].f(v),o:pos}));
+  P=r.s([...env,...r.s(P).slice(0,3)]).map(x=>({t:x.t,f:x.f,o:r.p(x.o)}));
+  P.push({t:'Αν δεν ισχύει τίποτα από αυτά',f:()=>true,o:r.p(pos)});return P},
+ gen(r,m,v){let best;const want=r.i(6);
+  for(let k=0;k<300;k++){const n=4+r.i(3),w=Array.from({length:n},()=>r.p(Object.keys(COL))),i=m.findIndex(x=>x.f(w,v));best={w,sh:w.map(()=>r.p('AB')),sol:m[i].o[1](w),rule:i,cut:[]};if(i===want)break}
+  return best},
+ sol:s=>['w'+s.sol],
+ act(s,a){const i=+a.slice(1);if(s.cut.includes(i))return;s.cut.push(i);snd('snip');return i===s.sol?'ok':'bad'},
+ art:s=>base('wires')+s.w.map((c,i)=>{const y=.3-i*.132;return pic('w_'+c+(s.cut.includes(i)?'X':s.sh[i]),-.46,y-.066,.46,y+.066)}).join('')+s.w.map((c,i)=>{const y=.3-i*.132;return hit('w'+i,-.46,y-.066,.46,y+.066,`Καλώδιο ${i+1}, ${COL[c]}`)}).join(''),
+ page:m=>`<p>Ρώτα πόσα καλώδια έχει και τι χρώμα είναι, από πάνω προς τα κάτω. Σταμάτα στον πρώτο κανόνα που ισχύει.</p>|<ol>${m.map(x=>`<li>${x.t}, <b>κόψτε ${x.o[0]}</b>.</li>`).join('')}</ol>`};
+
+/* ---------- 2. πληκτρολόγιο ---------- */
+const KEYS='123456789*0#',LET=['Α','Β','Ε','Η','Κ','Μ','Χ','Ψ'];
+const keys={id:'keys',n:'Πληκτρολόγιο',hint:'Το * σβήνει, το # στέλνει τον κωδικό',
+ man(r){const q=new Set;while(q.size<16)q.add(String(10+r.i(90)));const a=[...q];return{a:a.slice(0,8),b:a.slice(8),e:r.i(6)}},
+ gen(r,m,v){const x=r.i(8),y=r.i(8),d=r.i(10),p=[m.a[x],m.b[y]];if(ENV[m.e].f(v))p.reverse();return{c:LET[x]+d+LET[y],k:p.join(''),t:'',dn:-1}},
+ sol:s=>[...(s.t?['k9']:[]),...[...s.k].map(c=>'k'+KEYS.indexOf(c)),'k11'],
+ act(s,a){const i=+a.slice(1);s.dn=i;s.at=Date.now();snd('button');setTimeout(()=>{if(s.dn===i){s.dn=-1;if(V==='bomb')draw()}},130);
+  if(i===9)s.t='';else if(i===11){if(!s.t)return;if(s.t===s.k)return'ok';s.t='';return'bad'}else if(s.t.length<4)s.t+=KEYS[i];return null},
+ art:s=>base('keys')+(s.dn>=0?(()=>{const a=(s.dn%3-1)*.24,b=.085-(s.dn/3|0)*.157;return pic('k'+s.dn,a-.112,b-.074,a+.112,b+.074)})():'')+ts(s.c,-.21,.302,118,MONO+' fill="#141a08"')+ts((s.t+'____').slice(0,4),.12,.302,104,MONO+' fill="#141a08"')+[...KEYS].map((c,i)=>{const a=(i%3-1)*.24,b=.085-(i/3|0)*.157;return hit('k'+i,a-.12,b-.078,a+.12,b+.078,'Πλήκτρο '+c)}).join(''),
+ page:m=>`<p>Η οθόνη δείχνει ένα γράμμα, ένα ψηφίο και ένα γράμμα. Το ψηφίο δεν παίζει ρόλο.</p>|<table><tr><th>Γράμμα</th><th>Αν είναι πρώτο</th><th>Αν είναι τελευταίο</th></tr>${LET.map((c,i)=>`<tr><td><b>${c}</b></td><td class="dig">${m.a[i]}</td><td class="dig">${m.b[i]}</td></tr>`).join('')}</table><p>Ο κωδικός έχει τέσσερα ψηφία: πρώτα ο αριθμός του πρώτου γράμματος, μετά του τελευταίου. Στο τέλος πατήστε <b>#</b>.</p><p class="note"><b>ΠΡΟΣΟΧΗ.</b> ${envText(m.e)}, γράψτε πρώτα τον αριθμό του τελευταίου γράμματος και μετά του πρώτου.</p>`};
+
+/* ---------- 3. διακόπτες ---------- */
+const LC=['0','r','g','y'],LN={0:'Σβηστό',r:'Κόκκινο',g:'Πράσινο',y:'Κίτρινο'},GA='ΑΒΓΔΕ';
+const OKB=(x,y,w,h)=>hit('ok',x-w/2-.02,y-h/2-.02,x+w/2+.02,y+h/2+.02,'ΟΚ');
+const tog=u=>`<svg class="sg" viewBox="0 0 22 34" role="img" aria-label="${u?'πάνω':'κάτω'}"><rect x="1" y="1" width="20" height="32" rx="3" fill="none" stroke="#191713" stroke-width="2"/><rect x="5" y="${u?4:18}" width="12" height="12" fill="#191713"/></svg>`;
+const sw={id:'sw',n:'Διακόπτες',hint:'Πάτα τους διακόπτες και μετά το ΟΚ',
+ man(r){const t={};for(const c of LC)t[c]=GA.split('').map(()=>r.i(2));return{t,e:r.i(6)}},
+ gen(r,m,v){const l=GA.split('').map(()=>r.p(LC)),k=ENV[m.e].f(v)?1:0,w=l.map((c,i)=>m.t[c][i]^k);let u;do u=w.map(()=>r.i(2));while(u.join()===w.join());return{l,w,u,u0:[...u]}},
+ sol:s=>[...s.u.flatMap((x,i)=>x!==s.w[i]?['s'+i]:[]),'ok'],
+ act(s,a){if(a==='ok'){snd('button');if(s.u.join()===s.w.join())return'ok';return'bad'}s.u[a[1]]^=1;snd('switch')},
+ art:s=>base('sw')+s.u.map((u,i)=>{const a=-.36+i*.18;return(u?'':pic('s'+i,a-.085,-.18,a+.085,.19))+(s.l[i]==='0'?'':led(s.l[i],a,.27))}).join('')+s.u.map((u,i)=>{const a=-.36+i*.18;return hit('s'+i,a-.088,-.24,a+.088,.2,'Διακόπτης '+GA[i]+(u?', πάνω':', κάτω'))}).join('')+OKB(0,-.36,.32,.13),
+ page:m=>`<p>Ρώτα τι χρώμα έχει το λαμπάκι πάνω από κάθε διακόπτη. Ο πίνακας δείχνει αν ο διακόπτης πάει πάνω ή κάτω.</p>|<table><tr><th>Λαμπάκι</th>${GA.split('').map(g=>`<th>${g}</th>`).join('')}</tr>${LC.map(c=>`<tr><td>${LN[c]}</td>${m.t[c].map(u=>`<td>${tog(u)}</td>`).join('')}</tr>`).join('')}</table><p>Όταν μπουν και οι πέντε στη θέση τους, πατήστε <b>ΟΚ</b>.</p><p class="note"><b>ΠΡΟΣΟΧΗ.</b> ${envText(m.e)}, βάλτε τους όλους ανάποδα από ό,τι λέει ο πίνακας.</p>`};
+
+/* ---------- 4. μανόμετρο ---------- */
+const GM=['ΒΡ-7','ΡΒ-7','ΒΡ-1','ΡΒ-1'],GZ=['κάτω από 35','35 έως 65','πάνω από 65'],gz=p=>p<35?0:p<=65?1:2;
+const gauge={id:'gauge',n:'Μανόμετρο',hint:'Γύρνα τη βάνα: αριστερά κατεβαίνει, δεξιά ανεβαίνει',
+ man(r){return{t:GM.map(()=>GZ.map(()=>20+5*r.i(13))),d:r.i(2)?5:-5}},
+ gen(r,m,v){let g,p,w;do{g=r.i(4);p=10+5*r.i(17);w=m.t[g][gz(p)]+m.d*v.bat}while(Math.abs(w-p)<10);return{g,p,p0:p,w,v:0}},
+ sol:s=>[...Array(Math.abs(s.w-s.p)/5).fill(s.w>s.p?'g+':'g-'),'ok'],
+ act(s,a){if(a==='ok'){snd('button');if(s.p===s.w)return'ok';s.p=s.p0;return'bad'}const d=a==='g+'?1:-1,q=s.p+5*d;if(q<0||q>100)return;s.p=q;s.v=(s.v-d+12)%12;snd('dial')},
+ art:s=>base('gauge')+pic('v'+s.v,.205,-.235,.475,.035)+ts(GM[s.g],.34,.25,78,MONO+' fill="#17130a"')+`<g style="transition:transform .18s;transform-origin:${X(-.13)}px ${Y(.1)}px;transform:rotate(${-135+s.p*2.7}deg)"><path d="M${X(-.13)-7} ${Y(.1)+62}h14l-4-300h-6z" fill="#000" opacity=".25" transform="translate(7 9)"/><path d="M${X(-.13)-8} ${Y(.1)+62}h16l-5-300h-6z" fill="#b01217"/></g><circle cx="${X(-.13)}" cy="${Y(.1)}" r="25" fill="#1a1b1c"/><circle cx="${X(-.13)-4}" cy="${Y(.1)-5}" r="16" fill="#3a3d3f"/>`+`<g fill="none" stroke="#c9c5b8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M${X(.31)} ${Y(-.29)}h-60m22-22l-22 22 22 22"/><path d="M${X(.37)} ${Y(-.29)}h60m-22-22l22 22-22 22"/></g>`+hit('g-',.17,-.36,.34,.06,'Πίεση κάτω')+hit('g+',.34,-.36,.5,.06,'Πίεση πάνω')+OKB(-.13,-.375,.32,.12),
+ page:m=>`<p>Ρώτα τι γράφει η κίτρινη ταμπέλα και πόσο δείχνει η βελόνα, <b>πριν</b> αγγίξει τη βάνα. Κάθε γραμμή του καντράν είναι 2,5 και κάθε στροφή της βάνας 5.</p>|<table><tr><th>Ταμπέλα</th>${GZ.map(z=>`<th>Δείχνει ${z}</th>`).join('')}</tr>${GM.map((g,i)=>`<tr><td class="dig">${g}</td>${m.t[i].map(x=>`<td class="dig">${x}</td>`).join('')}</tr>`).join('')}</table><p class="note"><b>ΔΙΟΡΘΩΣΗ.</b> ${m.d>0?'Προσθέστε':'Αφαιρέστε'} 5 για κάθε μπαταρία που έχει η βόμβα.</p><p>Φέρτε τη βελόνα εκεί και πατήστε <b>ΟΚ</b>. Αν γίνει λάθος, η βελόνα γυρίζει στην αρχική θέση.</p>`};
+
+/* ---------- 5. παλμογράφος ---------- */
+const WN=['Στρογγυλό','Τετράγωνο','Τρίγωνο','Πριόνι'];
+const wave=(k,t)=>{t-=Math.floor(t);return k===0?Math.sin(t*2*Math.PI):k===1?(t<.5?1:-1):k===2?(t<.25?4*t:t<.75?2-4*t:4*t-4):1-2*t};
+const trace=(k,A,f,x0,w,y,ph=0)=>{const N=300;let d='';for(let i=0;i<=N;i++)d+=(i?'L':'M')+(x0+w*i/N).toFixed(1)+' '+(y-A*wave(k,f*i/N+ph)).toFixed(1);return d};
+const scope={id:'scope',n:'Παλμογράφος',hint:'Πάτα τα κουμπιά για να γυρίσουν, μετά το ΟΚ',
+ man(r){const u=new Set,t=[];while(t.length<8){const q=[r.i(5),r.i(5),r.i(5)];if(!u.has(q+'')){u.add(q+'');t.push(q)}}return t},
+ gen(r,m){const k=r.i(4),g=r.i(2),w=m[k*2+g];let u;do u=[r.i(5),r.i(5),r.i(5)];while(u+''===w+'');return{k,g,w,u}},
+ sol:s=>[...s.u.flatMap((x,i)=>Array((s.w[i]-x+5)%5).fill('p'+i)),'ok'],
+ act(s,a){if(a==='ok'){snd('button');return s.u+''===s.w+''?'ok':'bad'}const i=+a[1];s.u[i]=(s.u[i]+1)%5;snd('dial')},
+ art(s){const y=Y(.155)+(2-s.u[2])*28,d=trace(s.k,38+s.u[0]*24,1.5+s.u[1],X(-.385),770,y),da=s.g?'stroke-dasharray="34 30"':'';
+  return base('scope')+`<svg x="${X(-.39)}" y="${Y(.355)}" width="780" height="400" viewBox="${X(-.39)} ${Y(.355)} 780 400"><g fill="none" stroke-linejoin="round" ${da}><path d="${d}" stroke="#25ff63" stroke-opacity=".16" stroke-width="30"/><path d="${d}" stroke="#25ff63" stroke-opacity=".4" stroke-width="14"/><path d="${d}" stroke="#c9ffd6" stroke-width="5.5"/></g></svg>`+[-.3,0,.3].map((x,i)=>pic('p'+s.u[i],x-.09,-.345,x+.09,-.165)).join('')+[-.3,0,.3].map((x,i)=>hit('p'+i,x-.15,-.37,x+.15,-.1,`Κουμπί ${i+1}, θέση ${s.u[i]+1}`)).join('')+hit('ok',-.2,-.495,.2,-.375,'ΟΚ')},
+ page:m=>`<p>Ρώτα τι σχήμα έχει το κύμα και αν η γραμμή είναι συνεχόμενη ή διακεκομμένη. Το ύψος και το πλάτος δεν παίζουν ρόλο.</p>|<table><tr><th colspan="2">Κύμα</th><th>1ο κουμπί</th><th>2ο κουμπί</th><th>3ο κουμπί</th></tr>${m.map((q,i)=>{const k=i>>1;return`<tr><td><svg class="wv" viewBox="0 0 70 34"><path d="${trace(k,12,2,3,64,17)}" fill="none" stroke="#191713" stroke-width="2.4" ${i%2?'stroke-dasharray="6 4"':''}/></svg></td><td>${WN[k]}, ${i%2?'διακεκομμένο':'συνεχόμενο'}</td>${q.map(x=>`<td class="dig">${x+1}</td>`).join('')}</tr>`}).join('')}</table><p>Βάλτε τα τρία κουμπιά στις θέσεις τους και πατήστε <b>ΟΚ</b>.</p>`};
+
+/* ---------- 6. κουμπί με κλειδί ---------- */
+const BW=['ΠΑΤΑ','ΚΡΑΤΑ','ΣΤΟΠ','ΜΗ'],BC=['r','b','y','w'],LP=['r','y','g'],BL=1200;
+const btn={id:'btn',n:'Κουμπί με κλειδί',hint:'Κράτα πατημένο το κουμπί. Το κλειδί γυρίζει με ένα πάτημα',
+ man(r){let k;do k=BW.map(()=>r.i(2));while(new Set(k).size<2);return{k,n:LP.map(()=>BC.map(()=>2+r.i(5)))}},
+ gen(r,m){const c=r.i(4),w=r.i(4),l=r.i(3);return{c,w,l,k:m.k[w],n:m.n[l][c],key:r.i(2),h:0}},
+ sol:s=>s.key===s.k?[]:['key'],
+ act(s,a){if(a==='key'){s.key^=1;snd('key');return null}},
+ down(s){snd('breaker');if(s.key!==s.k)return'bad';s.h=Date.now();s.b=0;return null},
+ up(s,cancel){if(!s.h)return;const n=Math.floor((Date.now()-s.h)/BL)+1;s.h=0;snd('button');if(cancel)return null;return n===s.n?'ok':'bad'},
+ art:s=>base('btn')+pic('b_'+BC[s.c]+(s.h?1:0),-.335,-.255,.115,.195)+`<g transform="translate(${X(-.11)} ${Y(-.03)}) scale(${s.h?.95:1})"><text text-anchor="middle" dominant-baseline="central" font-size="112" ${BOLD} fill="${BC[s.c]==='r'||BC[s.c]==='b'?'#f4f0e6':'#1a1814'}">${BW[s.w]}</text></g>`+(s.key?pic('keyB',.235,-.335,.465,-.085):'')+(s.h?`<g class="lamp" data-h0="${s.h}"><circle cx="${X(.35)}" cy="${Y(.17)}" r="190" fill="url(#g${LP[s.l]})"/>${pic('lamp_'+LP[s.l],.25,.07,.45,.27)}</g>`:'')+`<circle data-h="1" role="button" aria-label="Μεγάλο κουμπί" cx="${X(-.11)}" cy="${Y(-.03)}" r="235" fill="transparent"/>`+hit('key',.2,-.38,.5,-.05,'Κλειδί, θέση '+(s.key?'Β':'Α')),
+ page:m=>`<p>Πρώτα το κλειδί. Ρώτα τι γράφει το κουμπί. Αν πατηθεί με το κλειδί σε λάθος θέση, είναι λάθος.</p>|<table><tr><th>Το κουμπί γράφει</th>${BW.map(w=>`<th>${w}</th>`).join('')}</tr><tr><td>Κλειδί στο</td>${m.k.map(k=>`<td><b>${k?'Β':'Α'}</b></td>`).join('')}</tr></table><p>Μετά ο άλλος <b>κρατάει</b> το κουμπί πατημένο. Ανάβει μια λάμπα που αναβοσβήνει. Βρείτε πόσες φορές πρέπει να ανάψει, μετρήστε δυνατά, και αφήστε το κουμπί μόλις ανάψει η τελευταία.</p><table><tr><th>Λάμπα</th>${['Κόκκινο','Μπλε','Κίτρινο','Άσπρο'].map(c=>`<th>${c} κουμπί</th>`).join('')}</tr>${['Κόκκινη','Κίτρινη','Πράσινη'].map((l,i)=>`<tr><td>${l}</td>${m.n[i].map(n=>`<td class="dig">${n}</td>`).join('')}</tr>`).join('')}</table>`};
+
+/* ---------- 7. πλακέτα ---------- */
+const CH=['TDA-2716','TDA-2761','TAD-2716','TAD-2761'],SL=[[-.27,.1],[0,.1],[.27,.1],[-.27,-.24],[0,-.24],[.27,-.24]];
+const pcb={id:'pcb',n:'Πλακέτα',hint:'Πάτα τα εξαρτήματα με τη σειρά',
+ man:r=>CH.map(()=>r.s([0,1,2,3,4,5,6,7])),
+ gen(r,m){const c=r.i(4),b=r.s([0,1,2,3,4,5,6,7]).slice(0,6);return{c,b,q:m[c].filter(x=>b.includes(x)),i:0}},
+ sol:s=>s.q.slice(s.i).map(x=>'c'+s.b.indexOf(x)),
+ act(s,a){const x=s.b[+a[1]];if(s.q.slice(0,s.i).includes(x))return;if(x!==s.q[s.i])return'bad';s.i++;snd('spark');return s.i===s.q.length?'ok':null},
+ art:s=>base('pcb')+ts(CH[s.c],-.05,.303,74,MONO+' fill="#cfcabb"')+s.b.map((n,i)=>{const[x,y]=SL[i];return pic('c'+n,x-.116,y-.139,x+.116,y+.139)}).join('')+s.b.map((n,i)=>{const[x,y]=SL[i];return(s.q.slice(0,s.i).includes(n)?`<rect x="${X(x-.118)}" y="${Y(y+.142)}" width="236" height="284" rx="10" fill="#04160a" fill-opacity=".5" stroke="#35ff69" stroke-width="7"/>`:'')+hit('c'+i,x-.13,y-.165,x+.13,y+.165,'Εξάρτημα '+(i+1))}).join(''),
+ page:m=>`<p>Ρώτα τι γράφει το μεγάλο μαύρο τσιπ και ψάξε τον ίδιο κωδικό. Προσοχή, οι κωδικοί μοιάζουν.</p>|<p>Πατάτε τα εξαρτήματα με αυτή τη σειρά. Στην πλακέτα υπάρχουν έξι από τα οκτώ. Όποιο λείπει, το προσπερνάτε.</p>${m.map((q,i)=>`<b class="dig" style="font-size:21px">${CH[i]}</b><div class="cs">${q.map((n,j)=>`<div><img src="img/c${n}.webp" alt=""><i>${j+1}</i></div>`).join('')}</div>`).join('')}`};
+
+/* ---------- 8. επιλογέας ---------- */
+const SC=['CO','C0','OC','0C','GO','G0','OG','0G','GC','CG'];
+const sel={id:'sel',n:'Επιλογέας',hint:'Γύρνα τον διακόπτη στη θέση και πάτα ΟΚ',
+ man(r){const a=r.s([0,1,2,3,4,5,6,7,r.i(8),r.i(8)]);return a},
+ gen(r,m){const c=r.s(SC.map((_,i)=>i)).slice(0,3);return{c,w:c.map(i=>m[i]),p:r.i(8),i:0}},
+ sol(s){const a=[];let p=s.p;for(let i=s.i;i<3;i++){while(p!==s.w[i]){a.push('r+');p=(p+1)%8}a.push('ok')}return a},
+ act(s,a){if(a==='ok'){snd('button');if(s.p!==s.w[s.i])return'bad';s.i++;return s.i===3?'ok':null}s.p=(s.p+(a==='r+'?1:7))%8;snd('dial')},
+ art:s=>base('sel')+pic('t'+s.p,-.395,-.265,.075,.205)+s.c.map((c,i)=>{const y=[.27,.075,-.12][i];return i<s.i?ts('OK',.33,y,86,MONO+' fill="#3dff6b"'):`<g opacity="${i===s.i?1:.45}">${ts(SC[c],.33,y,108,MONO+' fill="#ff8a1f" stroke="#ff7a10" stroke-opacity=".28" stroke-width="16" paint-order="stroke"')}</g>`}).join('')+hit('r-',-.49,-.38,-.16,.34,'Αριστερά')+hit('r+',-.16,-.38,.17,.34,'Δεξιά')+OKB(.33,-.35,.22,.13),
+ page:m=>`<p>Τρεις οθόνες, από πάνω προς τα κάτω. Το μηδέν έχει σημάδι στη μέση, το γράμμα O όχι. Για κάθε οθόνη γυρίστε στη θέση και πατήστε <b>ΟΚ</b>.</p>|<table><tr><th>Οθόνη</th><th>Θέση</th><th>Οθόνη</th><th>Θέση</th></tr>${[0,1,2,3,4].map(i=>`<tr>${[i,i+5].map(j=>`<td class="dig" style="font-size:23px">${SC[j]}</td><td class="dig" style="font-size:23px">${m[j]+1}</td>`).join('')}</tr>`).join('')}</table>`};
+
+const M=[wires,keys,sw,gauge,scope,btn,pcb,sel],BY=Object.fromEntries(M.map(m=>[m.id,m]));
+
+/* ---------- ασύρματος ---------- */
+const CA=['Κέντρο','Αετός Δύο','Περίπολος'],QU=['Δώσε αναφορά','Πόσοι είστε μέσα;','Ποιο είναι το σύνθημα;'],AN=['Όλα υπό έλεγχο','Είμαστε δύο','Κόκκινος ήλιος','Περίμενε'];
+const telMan=r=>CA.map(()=>{const a=r.s([0,1,2,3]);return QU.map((_,i)=>a[i])});
+const telPage=m=>`<p>Στις δύσκολες βόμβες σας καλούν στον ασύρματο. Ρώτα ποιος καλεί και τι λέει. Έχετε 25 δευτερόλεπτα. Αν δεν απαντήσετε, είναι λάθος.</p>${CA.map((c,i)=>`<table><tr><th colspan="2">Καλεί: ${c}</th></tr>${QU.map((q,j)=>`<tr><td>«${q}»</td><td><b>${AN[m[i][j]]}</b></td></tr>`).join('')}</table>`).join('')}`;
+
+/* ---------- στήσιμο από κωδικό ---------- */
+const build=code=>{const L=LV[code[0]],mr=id=>rng(VER+'m'+code+id),man={};for(const m of M)man[m.id]=m.man(mr(m.id));man.tel=telMan(mr('tel'));
+ const r=rng(VER+'b'+code),env={ser:1000+r.i(9000),bat:r.i(4),seal:!!r.i(2)},bays=r.s([0,1,2,3,4,5,6,7]);
+ const mods=r.s(M).slice(0,L.m).map((m,i)=>({id:m.id,bay:bays[i],s:m.gen(rng(VER+'g'+code+m.id),man[m.id],env),ok:false}));
+ const calls=[];if(L.tel){const n=code[0]==='4'?3:2;for(let i=0;i<n;i++)calls.push({at:L.t*(.8-.55*i/(n-1))-r.i(25),c:r.i(3),q:r.i(3),o:r.s([0,1,2,3])})}
+ return{code,L,man,env,mods,calls,bad:0}};
+
+/* ---------- ήχος ---------- */
+let AC,mute=false,BUF={};try{mute=localStorage.getItem('salon.mute')==='1'}catch{}
+const wake=()=>{try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();for(const k in window.SND||{}){const b=atob(SND[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AC.decodeAudioData(a.buffer).then(x=>BUF[k]=x,()=>{})}}if(AC.state==='suspended')AC.resume()}catch{}};
+const tone=(f,d,t=0,v=.2,ty='square',f2)=>{const n=AC.currentTime+t,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.setValueAtTime(v,n+d*.7);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)};
+const hiss=(d,v)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=1900;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()};
+const SN={beep:()=>tone(2050,.055,0,.05),fast:()=>tone(2350,.08,0,.09),blink:()=>tone(1400,.1,0,.08,'sine'),bad:()=>{play('spark',1);tone(240,.5,0,.16,'square')},ok:()=>{tone(1500,.09,0,.07);tone(2000,.16,.11,.07)},win:()=>{play('breaker',1);tone(1900,.5,.25,.06);tone(1200,.5,.8,.06,'square',200)},ring:()=>{hiss(.55,.12);tone(1050,.09,.08,.08,'sine');tone(1050,.09,.24,.08,'sine')}};
+const play=(n,v)=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF[n];g.gain.value=v;s.connect(g).connect(AC.destination);s.start()};
+const snd=n=>{if(!mute&&AC)try{BUF[n]?play(n,n==='boom'?1:.75):SN[n]?.()}catch{}};
+const buz=p=>{try{navigator.vibrate?.(p)}catch{}};
+
+/* ---------- οθόνες ---------- */
+let G=null,V='home',cur=null,inp='',pg=null,B=null,dlg='';
+const SGA={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'},SGP={a:'M5 3h18l-4 5H9z',b:'M25 5v18l-5-4V10z',c:'M25 27v18l-5-5v-9z',d:'M5 47h18l-4-5H9z',e:'M3 27v18l5-5v-9z',f:'M3 5v18l5-4V10z',g:'M6 25l4-3h8l4 3-4 3h-8z'};
+const seg=str=>{let x=0,o='';for(const c of str){if(c===':'){o+=`<g transform="translate(${x} 0)"><circle cx="5" cy="17" r="3.2"/><circle cx="5" cy="34" r="3.2"/></g>`;x+=12}else{o+=`<g transform="translate(${x} 0)">${Object.keys(SGP).map(k=>`<path d="${SGP[k]}" opacity="${SGA[c].includes(k)?1:.07}"/>`).join('')}</g>`;x+=33}}return o};
+const left=()=>Math.max(0,Math.ceil((G.end-Date.now())/1000));
+const fmt=l=>String(Math.floor(l/60)).padStart(2,'0')+':'+String(l%60).padStart(2,'0');
+/* θήκη: 400 μονάδες svg ανά μονάδα, 1000×2120 */
+const cx=x=>(x+1.25)*400,cy=y=>(2.65-y)*400,BAY=[1.41,.39,-.63,-1.65].flatMap(y=>[[-.51,y],[.51,y]]);
+const cled=(x,y)=>`<circle cx="${cx(x)}" cy="${cy(y)}" r="40" fill="url(#gr)"/><image href="img/l_r.webp" x="${cx(x)-15}" y="${cy(y)-15}" width="30" height="30"/>`;
+const timer=()=>{const l=fmt(left()),d=seg(l),n=3-G.L.k+G.bad;return`<g id="clk" data-v="${l}" role="img" aria-label="Χρόνος ${l}"><g transform="translate(${cx(-.05)-147} ${cy(2.18)-50}) skewX(-5) scale(2.02)"><g fill="#ff1a10" stroke="#ff1a10" stroke-width="5" stroke-opacity=".16">${d}</g><g fill="#ff5a45">${d}</g></g></g>`+[0,1,2].map(i=>i<n?cled(.8,2.3-.12*i):'').join('')};
+const mod=(x,k='')=>{const m=BY[x.id];return m.art(x.s)+(x.ok?led('g',.35,.445,.62):'')};
+const strip=e=>`<text x="${cx(-.58)}" y="${cy(-2.3)}" font-size="50" text-anchor="middle" dominant-baseline="central" ${MONO} fill="#17181a">SN ${e.ser}</text>`+[0,1,2].map(i=>i<e.bat?`<image href="img/bat${i}.webp" x="${cx(.04+i*.25-.12)}" y="${cy(-2.225)}" width="100" height="60" preserveAspectRatio="none"/>`:'').join('')+(e.seal?`<image href="img/seal.webp" x="${cx(.735)}" y="${cy(-2.215)}" width="76" height="68" preserveAspectRatio="none"/>`:'');
+const caseSvg=()=>`<svg class="case" viewBox="34 22 932 2076" preserveAspectRatio="xMidYMid meet"><image href="img/case.webp" width="1000" height="2120"/>${timer()}${BAY.map(([x,y],i)=>{const k=G.mods.findIndex(q=>q.bay===i),q=G.mods[k],at=`x="${cx(x)-200}" y="${cy(y)-200}" width="400" height="400" viewBox="0 0 1000 1000"`;return q?`<g data-t="${k}" role="button" aria-label="${BY[q.id].n}${q.ok?', έτοιμο':''}"><svg ${at} style="pointer-events:none">${mod(q)}</svg><rect x="${cx(x)-204}" y="${cy(y)-204}" width="408" height="408" fill="#000" fill-opacity="${q.ok?.38:0}"/></g>`:`<svg ${at}>${base('blank')}</svg>`}).join('')}${strip(G.env)}</svg>`;
+const best=()=>{try{return JSON.parse(localStorage.getItem('salon.best2')||'{}')}catch{return{}}};
+const view=()=>{
+ let h='';
+ if(V==='home')h=`<div class="home"><h1>Talk or Boom</h1><div class="panel"><p>Ο ένας βλέπει τη βόμβα, ο άλλος τις οδηγίες. Μιλάτε, αλλά δεν κοιτάτε ο ένας την οθόνη του άλλου.</p><button class="btn r" data-go="levels">Έχω τη βόμβα</button><button class="btn" data-go="enter">Έχω τις οδηγίες</button><button class="lnk" data-go="mute">${mute?'Άνοιξε τον ήχο':'Κλείσε τον ήχο'}</button></div></div>`;
+ else if(V==='levels'){const b=best();h=`<div class="scr"><div class="card"><h2>Διάλεξε βόμβα</h2><div class="lv">${Object.entries(LV).map(([k,l])=>`<button class="btn" data-lv="${k}"><span>${l.n}<small>${l.m} γρίφοι${l.tel?' και ασύρματος':''}, ${l.k} ζωές${b[k]?`<br>Καλύτερο: έμειναν ${b[k]}`:''}</small></span><span class="dig" style="color:#ff5a45;font-size:24px">${fmt(l.t)}</span></button>`).join('')}</div><button class="lnk" data-go="home">Πίσω</button></div></div>`}
+ else if(V==='ready')h=`<div class="scr"><div class="card"><h2>Πες τον κωδικό στον άλλον</h2><div class="code">${G.code.slice(0,3)} ${G.code.slice(3)}</div><p>Στο δικό του κινητό πατάει «Έχω τις οδηγίες» και τον γράφει. Όταν δει τις οδηγίες, ξεκίνα.</p><p>Κάθε λάθος κόβει 20 δευτερόλεπτα και ανάβει ένα κόκκινο λαμπάκι δίπλα στον χρόνο. Στο τρίτο λαμπάκι, τέλος.</p><button class="btn r" data-go="start">Ξεκίνα τον χρόνο</button><button class="lnk" data-go="levels">Πίσω</button></div></div>`;
+ else if(V==='enter')h=`<div class="scr"><div class="card"><h2>Γράψε τον κωδικό της βόμβας</h2><div class="code" aria-live="polite">${(inp+'______').slice(0,6).replace(/(.{3})/,'$1 ')}</div>${inp.length===6?'<p style="color:#ff8d84;font-weight:700">Δεν βγαίνει αυτός ο κωδικός. Ξαναρώτα τον, και δείτε ότι έχετε την ίδια έκδοση.</p>':''}<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn dig" data-n="${n}">${n}</button>`).join('')}<button class="btn" data-n="x">Σβήσε</button><button class="btn dig" data-n="0">0</button><button class="btn" data-go="home">Πίσω</button></div></div></div>`;
+ else if(V==='man'){const m=pg&&BY[pg],q=m?m.page(B.man[pg]).split('|'):0;h=`<div class="man"><header>${pg?'<button data-pg="">Περιεχόμενα</button>':'<button data-go="quit">Τέλος</button>'}<b class="dig">${B.code.slice(0,3)} ${B.code.slice(3)}</b></header><main id="pg-${pg||'toc'}">${!pg?`<h2>Εγχειρίδιο εξουδετέρωσης</h2><p>Ρώτα τον άλλον τι βλέπει και άνοιξε τη σωστή σελίδα. Οι οδηγίες ισχύουν μόνο για αυτή τη βόμβα.</p><div class="toc">${M.map(x=>`<button data-pg="${x.id}">${x.id==='wires'?`<svg class="fig" viewBox="0 0 1000 1000" style="margin-bottom:5px">${DEMO.wires}</svg>`:x.id==='pcb'?`<svg class="fig" viewBox="0 0 1000 1000" style="margin-bottom:5px">${DEMO.pcb}</svg>`:fig(x.id)}${x.n}</button>`).join('')}<button data-pg="tel"><img class="fig rad" src="img/radio.webp" alt="">Ασύρματος</button></div><p class="note"><b>ΣΤΟ ΚΑΤΩ ΜΕΡΟΣ ΤΗΣ ΒΟΜΒΑΣ</b> υπάρχουν ο σειριακός αριθμός (SN), οι μπαταρίες και μια ταμπέλα με θαυμαστικό. Μερικές σελίδες τα χρειάζονται.</p>`:pg==='tel'?`<h2>Ασύρματος</h2>${telPage(B.man.tel)}`:`<h2>${m.n}</h2><div class="lead"><svg class="fig" viewBox="0 0 1000 1000">${DEMO[pg]||base(pg)}</svg><div>${q[0]}</div></div>${q[1]}`}</main></div>`}
+ else if(V==='bomb'){const x=cur!==null&&G.mods[cur],m=x&&BY[x.id];
+  h=x?`<div class="bomb" id="b-${x.id}"><svg class="hd" viewBox="96 92 808 192"><image href="img/case.webp" width="1000" height="2120"/>${timer()}</svg><div class="modw"><svg viewBox="0 0 1000 1000">${mod(x)}</svg></div><div class="ft"><p>${m.hint}</p><button class="btn" data-back="1">Πίσω στη βόμβα</button></div></div>`:`<div class="bomb" id="b-all">${caseSvg()}</div>`;
+  h+=(G.call?sheet():'')+'<div class="flash" id="flash"></div>'}
+ else if(V==='end'){const w=G.res==='win';h=`<div class="home${w?'':' boom'}">${w?'':'<canvas id="fx"></canvas>'}<h1>${w?'Εξουδετερώθηκε':'Έκρηξη'}</h1><div class="panel"><p style="font-size:21px">${w?`Έμειναν ${G.left} λεπτά${G.bad?` και κάνατε ${G.bad} ${G.bad===1?'λάθος':'λάθη'}`:', χωρίς κανένα λάθος'}.`:`${G.why} Είχατε λύσει ${G.mods.filter(x=>x.ok).length} από τους ${G.mods.length} γρίφους.`}</p><button class="btn r" data-go="levels">Νέα βόμβα</button><button class="btn" data-go="enter">Αλλαγή ρόλων<small>Τώρα εγώ διαβάζω τις οδηγίες</small></button><button class="lnk" data-go="home">Αρχική</button></div></div>`}
+ if(dlg)h+=`<div class="dlg"><div class="card"><h2>${dlg==='bomb'?'Να αφήσεις τη βόμβα;':'Να κλείσουν οι οδηγίες;'}</h2><p>${dlg==='bomb'?'Το παιχνίδι θα τελειώσει εδώ. Ο χρόνος τρέχει ακόμα.':'Μπορείς να τις ανοίξεις ξανά με τον ίδιο κωδικό.'}</p><button class="btn r" data-go="stay">Συνεχίζω</button><button class="btn" data-go="leave">Ναι, έξοδος</button></div></div>`;
+ return h};
+const sheet=()=>{const c=G.call;return`<div class="sheet"><div class="who"><img src="img/radio.webp" alt=""><div>Ασύρματος, καλεί: <b>${CA[c.c]}</b><p class="q">«${QU[c.q]}»</p></div></div><div class="bar"><i id="cbar"></i></div><div class="c2">${c.o.map(i=>`<button class="btn" data-an="${i}">${AN[i]}</button>`).join('')}</div></div>`};
+/* αλλάζει μόνο ό,τι άλλαξε, για να μην τρεμοπαίζουν οι εικόνες και να μη χάνεται το κράτημα */
+const morph=(a,b)=>{if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName||a.id!==b.id){a.replaceWith(b);return}
+ if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return}
+ for(const t of[...a.attributes])if(!b.hasAttribute(t.name)&&t.name!=='width-')a.removeAttribute(t.name);
+ for(const t of b.attributes)if(a.getAttribute(t.name)!==t.value)a.setAttribute(t.name,t.value);
+ const x=[...a.childNodes],y=[...b.childNodes];y.forEach((n,i)=>x[i]?morph(x[i],n):a.append(n));x.slice(y.length).forEach(n=>n.remove())};
+const draw=()=>{const t=document.createElement('div');t.innerHTML=window.IM?view().replace(/img\/(\w+)\.webp/g,(m,n)=>IM[n]||m):view();const x=[...app.childNodes],y=[...t.childNodes];y.forEach((n,i)=>x[i]?morph(x[i],n):app.append(n));x.slice(y.length).forEach(n=>n.remove())};
+const DEMO={};{const r=rng('demo');DEMO.wires=wires.art({w:['r','y','k','b','w'],sh:[...'ABABA'],cut:[]});DEMO.pcb=pcb.art({c:0,b:[0,1,2,3,4,5],q:[],i:0}).replace('TDA-2716','');DEMO.sw=sw.art({u:[1,0,0,1,0],l:[...'r0gy0']});DEMO.gauge=gauge.art({g:0,p:45,v:0}).replace('ΒΡ-7','');DEMO.scope=scope.art({k:0,g:0,u:[2,1,2]});for(const k in DEMO)DEMO[k]=DEMO[k].replace(/ data-[a-z]+="[^"]*"| role="button"| aria-label="[^"]*"/g,'')}
+
+/* ---------- έκρηξη ---------- */
+const fire=()=>{const c=$('#fx');if(!c||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const W=c.width=c.clientWidth/2|0,H=c.height=c.clientHeight/2|0,g=c.getContext('2d'),t0=performance.now();
+ const P=Array.from({length:130},(_,i)=>{const a=Math.random()*6.283,v=Math.random()**.6;return{a,v:v*W*.75,s:W*(.1+.22*Math.random()),l:.7+Math.random()*1.5,k:i%3===0}}),K=Array.from({length:120},()=>({a:Math.random()*6.283,v:W*(.5+1.6*Math.random()),l:.5+Math.random()*1.2}));
+ const f=n=>{if(!c.isConnected)return;const t=(n-t0)/1000;g.clearRect(0,0,W,H);const X0=W/2,Y0=H*.5,e=1-Math.exp(-3.2*t);
+  for(const p of P){const u=t/p.l/(p.k?1.9:1);if(u>1)continue;const x=X0+Math.cos(p.a)*p.v*e,y=Y0+Math.sin(p.a)*p.v*e-(p.k?t*H*.09:0),s=p.s*(.5+1.5*e),q=g.createRadialGradient(x,y,0,x,y,s),o=(1-u)**1.4;g.globalCompositeOperation=p.k?'source-over':'lighter';
+   if(p.k){q.addColorStop(0,`rgba(28,20,16,${.6*o})`);q.addColorStop(1,'rgba(20,16,14,0)')}else{q.addColorStop(0,`rgba(255,${230-u*190|0},${170-u*170|0},${.5*o})`);q.addColorStop(.5,`rgba(255,${120-u*90|0},10,${.26*o})`);q.addColorStop(1,'rgba(120,20,0,0)')}g.fillStyle=q;g.fillRect(x-s,y-s,2*s,2*s)}
+  g.globalCompositeOperation='lighter';g.lineWidth=1.4;for(const p of K){const u=t/p.l;if(u>1)continue;const d=p.v*(1-Math.exp(-2.2*t)),d2=p.v*(1-Math.exp(-2.2*Math.max(0,t-.035)));g.strokeStyle=`rgba(255,${200-u*120|0},90,${1-u})`;g.beginPath();g.moveTo(X0+Math.cos(p.a)*d2,Y0+Math.sin(p.a)*d2+t*t*H*.12);g.lineTo(X0+Math.cos(p.a)*d,Y0+Math.sin(p.a)*d+t*t*H*.12);g.stroke()}
+  if(t<.35){g.fillStyle=`rgba(255,250,235,${1-t/.35})`;g.fillRect(0,0,W,H)}
+  if(t<4.2)requestAnimationFrame(f)};requestAnimationFrame(f)};
+
+/* ---------- ροή ---------- */
+const lamps=()=>{const e=$('.lamp');if(!e)return;const t=Date.now()-e.dataset.h0,n=Math.floor(t/BL),on=t%BL<620;e.setAttribute('opacity',on?1:0);const x=G.mods[cur]?.s;if(x&&x.b!==n+1){x.b=n+1;snd('blink');buz([25])}};
+const finish=(res,why)=>{G.res=res;G.why=why;G.left=fmt(left());G.call=null;V='end';cur=null;dlg='';if(res==='win'){snd('win');buz([60,60,60,60,200]);const k=G.code[0],b=best();if(!b[k]||b[k]<G.left){b[k]=G.left;try{localStorage.setItem('salon.best2',JSON.stringify(b))}catch{}}}else{snd('boom');buz([900])}draw();if(res!=='win')fire()};
+const strike=why=>{G.bad++;G.end-=20000;snd('bad');buz([220,80,220]);if(G.bad>=G.L.k)return finish('boom',why);if(G.end<=Date.now())return finish('boom','Τέλειωσε ο χρόνος.');draw();for(const[q,c]of[['#flash','on'],['.bomb','shake']]){const e=$(q);if(e){e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)}}};
+const WHY={wires:'Κόπηκε λάθος καλώδιο.',keys:'Λάθος κωδικός στο πληκτρολόγιο.',sw:'Λάθος θέση στους διακόπτες.',gauge:'Λάθος πίεση στο μανόμετρο.',scope:'Λάθος ρύθμιση στον παλμογράφο.',btn:'Λάθος στιγμή στο κουμπί.',pcb:'Λάθος εξάρτημα στην πλακέτα.',sel:'Λάθος θέση στον επιλογέα.'};
+const res=q=>{const x=G.mods[cur];if(q==='ok'){x.ok=true;snd('ok');buz([70]);if(G.mods.every(y=>y.ok))return finish('win');draw();const i=cur;setTimeout(()=>{if(V==='bomb'&&cur===i){cur=null;draw()}},750)}else if(q==='bad')strike(WHY[x.id]);else draw()};
+const act=a=>{const x=G.mods[cur];if(!x.ok&&!x.s.h)res(BY[x.id].act(x.s,a))};
+const release=cancel=>{if(V!=='bomb'||cur===null)return;const x=G.mods[cur];if(x.id==='btn'&&x.s.h)res(btn.up(x.s,cancel))};
+const answer=i=>{const c=G.call;G.call=null;if(i===G.man.tel[c.c][c.q]){snd('ok');draw()}else strike(i<0?'Δεν απαντήσατε στον ασύρματο.':'Λάθος απάντηση στον ασύρματο.')};
+let last='';
+const tick=()=>{if(V==='bomb'){const l=G.end-Date.now();if(l<=0)return finish('boom','Τέλειωσε ο χρόνος.');const c=fmt(left());if(c!==last){last=c;draw();snd(l<30000?'fast':'beep');if(l<11000)buz([30])}
+  if(G.call){const k=(G.call.dl-Date.now())/25000;if(k<=0)return answer(-1);const e=$('#cbar');if(e)e.style.width=k*100+'%';if(Date.now()>G.call.rg){G.call.rg=Date.now()+2600;snd('ring');buz([300,100,300])}}
+  else if(!dlg&&!G.mods[cur]?.s.h&&G.calls.length&&l/1000<G.calls[0].at){G.call=G.calls.shift();G.call.dl=Date.now()+25000;G.call.rg=0;if(l>30000)draw();else G.call=null}
+  lamps()}};
+setInterval(tick,50);
+const go=x=>{
+ if(x==='mute'){mute=!mute;try{localStorage.setItem('salon.mute',mute?'1':'0')}catch{}}
+ else if(x==='start'){G.end=Date.now()+G.L.t*1000;G.bad=0;G.call=null;cur=null;V='bomb';last=''}
+ else if(x==='quit')dlg='man';else if(x==='stay')dlg='';else if(x==='leave'){dlg='';V='home'}
+ else{if(x==='enter')inp='';V=x}
+ draw()};
+const back=()=>{if(dlg)dlg='';else if(V==='bomb'){release(true);if(cur!==null)cur=null;else dlg='bomb'}else if(V==='man'){if(pg)pg=null;else dlg='man'}else if(V==='ready')V='levels';else if(V==='home')return false;else V='home';draw();return true};
+app.addEventListener('click',e=>{wake();const t=e.target.closest('[data-go],[data-lv],[data-n],[data-pg],[data-t],[data-a],[data-back],[data-an]');if(!t)return;const d=t.dataset;
+ if(d.go)go(d.go);else if(d.lv){G=build(mkCode(d.lv));V='ready';draw()}
+ else if(d.n){if(d.n==='x')inp=inp.slice(0,-1);else if(inp.length<6)inp+=d.n;if(okCode(inp)){B=build(inp);pg=null;V='man'}draw()}
+ else if('pg'in d){pg=d.pg||null;draw()}
+ else if(d.back)back();else if(d.an)answer(+d.an);
+ else if(d.t){if(!G.mods[d.t].ok){cur=+d.t;snd('button');draw()}}
+ else if(d.a&&V==='bomb'&&cur!==null)act(d.a)});
+app.addEventListener('pointerdown',e=>{if(e.target.closest('[data-h]')&&V==='bomb'&&cur!==null){wake();const x=G.mods[cur];if(!x.ok&&!x.s.h)res(btn.down(x.s))}});
+addEventListener('pointerup',()=>release(false));addEventListener('pointercancel',()=>release(true));addEventListener('blur',()=>release(true));
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.key==='Escape')back();else if(V==='enter'&&/^\d$/.test(e.key)&&inp.length<6)app.querySelector(`[data-n="${e.key}"]`).click()});
+const IMG=[];for(const n of/*IMGS*/[])if(n){const i=new Image;i.src=window.IM?.[n]||`img/${n}.webp`;i.decode?.().catch(()=>{});IMG.push(i)}
+window.salon={back,build,mkCode,okCode,BY,M,get G(){return G},set(f){f(G);draw()}};
+draw();
+}
+</script>
+</body>
+</html>

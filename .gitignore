@@ -1,0 +1,17 @@
+node_modules/
+out/
+one/
+shots/
+android/assets/
+web/index.html
+web/snd.js
+art/r/
+art/tex/
+art/md/
+__pycache__/
+*.apk
+*.jks
+*.p12
+*.keystore
+*signing*
+*.idsig
