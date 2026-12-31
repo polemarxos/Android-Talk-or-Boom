@@ -54,4 +54,10 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           [ "$SIGNED" = yes ] || { echo "::error::Add the signing secrets before you release."; exit 1; }
-          gh release create "v$VERSION" Talk-or-Boom.apk --target "$GITHUB_SHA" --title "Talk or Boom $VERSION" --notes-file notes.md
+          case "$VERSION" in *beta*) pre=--prerelease;; *) pre=;; esac
+          gh release create "v$VERSION" Talk-or-Boom.apk $pre --target "$GITHUB_SHA" --title "Talk or Boom $VERSION" --notes-file notes.md
+          # the game reads this file to see that there is a new version
+          mkdir -p hub
+          printf '{"versionCode": %s, "versionName": "%s", "apk": "https://github.com/polemarxos/Android-Talk-or-Boom/releases/download/v%s/Talk-or-Boom.apk"}\n' "$(grep -oP 'versionCode="\K[^"]+' android/AndroidManifest.xml)" "$VERSION" "$VERSION" > hub/feed.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hub/feed.json; git diff --cached --quiet || { git commit -qm "Feed: $VERSION [skip ci]"; git pull -q --rebase origin main; git push -q origin HEAD:main; }

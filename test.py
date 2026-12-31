@@ -41,5 +41,17 @@ with sync_playwright() as p:
   pg.click('header button');pg.click('[data-go=leave]');pg.click('[data-go=levels]');pg.click('[data-lv="1"]');pg.click('[data-go=start]')
   pg.wait_for_timeout(200);sh('easy');pg.evaluate('salon.set(g=>{g.end=Date.now()+900})');pg.wait_for_timeout(1450);sh('boom1');pg.wait_for_timeout(5000);sh('boom2')
   pg.set_viewport_size({'width':360,'height':640});pg.click('[data-go=levels]');pg.click('[data-lv="4"]');pg.click('[data-go=start]');pg.wait_for_timeout(200);sh('x_bomb');pg.click('[data-t="0"]');pg.wait_for_timeout(200);sh('x_mod')
+  # self update card
+  q=b.new_page(viewport={'width':411,'height':890});q.on('pageerror',lambda e:errs.append(str(e)))
+  q.add_init_script("window.Droid={code:()=>4,update:u=>{window.asked=u}}")
+  J=lambda r,s:r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=s)
+  q.route('**/hub/feed.json*',lambda r:J(r,'{"versionCode":5,"versionName":"0.5.0","apk":"https://x/y.apk"}'));q.route('**/changelog.json*',lambda r:J(r,'[{"changes_el":["Πρώτη αλλαγή","<b>δεύτερη</b>"]}]'))
+  q.goto('file://'+HERE+'/web/index.html');q.wait_for_selector('#upd');q.screenshot(path=HERE+'/shots/update1.png')
+  assert q.locator('#upd b').count()==0
+  q.click('[data-go=upd]');assert q.evaluate('window.asked')=='https://x/y.apk'
+  q.evaluate("salon.updated('get',42)");q.screenshot(path=HERE+'/shots/update2.png');q.evaluate("salon.updated('allow',0)");q.screenshot(path=HERE+'/shots/update3.png')
+  q.click('[data-go=later]');assert q.locator('#upd').count()==0
+  z=b.new_page();z.add_init_script("window.Droid={code:()=>5,update:u=>0}");z.route('**/hub/feed.json*',lambda r:J(r,'{"versionCode":5,"versionName":"0.5.0","apk":"x"}'));z.goto('file://'+HERE+'/web/index.html');z.wait_for_timeout(500);assert z.locator('#upd').count()==0
+  print('update card ok')
   print(errs)
   sys.exit(0 if won=='win' and not errs else 1)

@@ -25,6 +25,8 @@ public class Main extends Activity {
     w.setWebViewClient(new WebViewClient());
     w.setLongClickable(false);
     w.setOnLongClickListener(v -> true);
+    w.addJavascriptInterface(new Droid(), "Droid");
+    new Thread(() -> Updater.tidy(getApplicationContext())).start();
     f.addView(w);
     setContentView(f);
     if (Build.VERSION.SDK_INT >= 30) {
@@ -36,8 +38,17 @@ public class Main extends Activity {
     }
     w.loadUrl("file:///android_asset/index.html");
   }
+  /** what the page may ask from the phone: its version and the self update */
+  private final class Droid {
+    @JavascriptInterface public int code() { return (int) Updater.installed(Main.this); }
+    @JavascriptInterface public void update(String url) {
+      Updater.start(getApplicationContext(), url, (state, n) -> runOnUiThread(() -> {
+        if (w != null) w.evaluateJavascript("window.salon&&salon.updated('" + state + "'," + n + ")", null);
+      }));
+    }
+  }
   @Override public void onBackPressed() {
     w.evaluateJavascript("window.salon&&salon.back()", r -> { if (!"true".equals(r)) finish(); });
   }
-  @Override protected void onDestroy() { w.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { WebView x = w; w = null; x.destroy(); super.onDestroy(); }
 }

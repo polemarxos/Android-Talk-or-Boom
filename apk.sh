@@ -6,7 +6,7 @@ python3 build.py; mkdir -p out/c android/assets
 cp -r web/index.html web/snd.js web/img android/assets/
 $T/aapt2 compile --dir android/res -o out/r.zip
 $T/aapt2 link -I "$J" --manifest android/AndroidManifest.xml -A android/assets -o out/u.apk out/r.zip
-javac -nowarn -source 11 -target 11 -classpath "$J" -d out/c android/src/Main.java
+javac -nowarn -source 11 -target 11 -classpath "$J" -d out/c android/src/*.java
 $T/d8 --release --min-api 26 --lib "$J" --output out $(find out/c -name '*.class')
 (cd out && zip -q u.apk classes.dex); $T/zipalign -f 4 out/u.apk out/a.apk
 if [ -z "$KEYSTORE" ]; then

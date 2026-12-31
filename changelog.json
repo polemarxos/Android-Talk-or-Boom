@@ -1,0 +1,14 @@
+[
+ {
+  "version": "0.4.0-beta",
+  "date": "2026-12-31",
+  "changes": [
+   "First public version: 8 puzzles, 4 levels, a manual that changes with every bomb",
+   "The game updates itself"
+  ],
+  "changes_el": [
+   "Πρώτη δημόσια έκδοση: 8 γρίφοι, 4 δυσκολίες, οδηγίες που αλλάζουν σε κάθε βόμβα",
+   "Το παιχνίδι ενημερώνεται μόνο του"
+  ]
+ }
+]

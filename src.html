@@ -255,7 +255,7 @@ const snd=n=>{if(!mute&&AC)try{BUF[n]?play(n,n==='boom'?1:.75):SN[n]?.()}catch{}
 const buz=p=>{try{navigator.vibrate?.(p)}catch{}};
 
 /* ---------- οθόνες ---------- */
-let G=null,V='home',cur=null,inp='',pg=null,B=null,dlg='';
+let U=null,G=null,V='home',cur=null,inp='',pg=null,B=null,dlg='';
 const SGA={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'},SGP={a:'M5 3h18l-4 5H9z',b:'M25 5v18l-5-4V10z',c:'M25 27v18l-5-5v-9z',d:'M5 47h18l-4-5H9z',e:'M3 27v18l5-5v-9z',f:'M3 5v18l5-4V10z',g:'M6 25l4-3h8l4 3-4 3h-8z'};
 const seg=str=>{let x=0,o='';for(const c of str){if(c===':'){o+=`<g transform="translate(${x} 0)"><circle cx="5" cy="17" r="3.2"/><circle cx="5" cy="34" r="3.2"/></g>`;x+=12}else{o+=`<g transform="translate(${x} 0)">${Object.keys(SGP).map(k=>`<path d="${SGP[k]}" opacity="${SGA[c].includes(k)?1:.07}"/>`).join('')}</g>`;x+=33}}return o};
 const left=()=>Math.max(0,Math.ceil((G.end-Date.now())/1000));
@@ -279,6 +279,7 @@ const view=()=>{
   h=x?`<div class="bomb" id="b-${x.id}"><svg class="hd" viewBox="96 92 808 192"><image href="img/case.webp" width="1000" height="2120"/>${timer()}</svg><div class="modw"><svg viewBox="0 0 1000 1000">${mod(x)}</svg></div><div class="ft"><p>${m.hint}</p><button class="btn" data-back="1">Πίσω στη βόμβα</button></div></div>`:`<div class="bomb" id="b-all">${caseSvg()}</div>`;
   h+=(G.call?sheet():'')+'<div class="flash" id="flash"></div>'}
  else if(V==='end'){const w=G.res==='win';h=`<div class="home${w?'':' boom'}">${w?'':'<canvas id="fx"></canvas>'}<h1>${w?'Εξουδετερώθηκε':'Έκρηξη'}</h1><div class="panel"><p style="font-size:21px">${w?`Έμειναν ${G.left} λεπτά${G.bad?` και κάνατε ${G.bad} ${G.bad===1?'λάθος':'λάθη'}`:', χωρίς κανένα λάθος'}.`:`${G.why} Είχατε λύσει ${G.mods.filter(x=>x.ok).length} από τους ${G.mods.length} γρίφους.`}</p><button class="btn r" data-go="levels">Νέα βόμβα</button><button class="btn" data-go="enter">Αλλαγή ρόλων<small>Τώρα εγώ διαβάζω τις οδηγίες</small></button><button class="lnk" data-go="home">Αρχική</button></div></div>`}
+ if(U&&U.show&&V==='home')h+=updCard();
  if(dlg)h+=`<div class="dlg"><div class="card"><h2>${dlg==='bomb'?'Να αφήσεις τη βόμβα;':'Να κλείσουν οι οδηγίες;'}</h2><p>${dlg==='bomb'?'Το παιχνίδι θα τελειώσει εδώ. Ο χρόνος τρέχει ακόμα.':'Μπορείς να τις ανοίξεις ξανά με τον ίδιο κωδικό.'}</p><button class="btn r" data-go="stay">Συνεχίζω</button><button class="btn" data-go="leave">Ναι, έξοδος</button></div></div>`;
  return h};
 const sheet=()=>{const c=G.call;return`<div class="sheet"><div class="who"><img src="img/radio.webp" alt=""><div>Ασύρματος, καλεί: <b>${CA[c.c]}</b><p class="q">«${QU[c.q]}»</p></div></div><div class="bar"><i id="cbar"></i></div><div class="c2">${c.o.map(i=>`<button class="btn" data-an="${i}">${AN[i]}</button>`).join('')}</div></div>`};
@@ -301,6 +302,17 @@ const fire=()=>{const c=$('#fx');if(!c||matchMedia('(prefers-reduced-motion:redu
   if(t<.35){g.fillStyle=`rgba(255,250,235,${1-t/.35})`;g.fillRect(0,0,W,H)}
   if(t<4.2)requestAnimationFrame(f)};requestAnimationFrame(f)};
 
+/* ---------- αυτόματη ενημέρωση: μόνο μέσα στην εφαρμογή ---------- */
+const FEED='https://raw.githubusercontent.com/polemarxos/Android-Talk-or-Boom/main/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const updCard=()=>{const s=U.st,busy=s==='get'||s==='install';return`<div class="dlg" id="upd"><div class="card"><h2>Νέα έκδοση ${esc(U.name)}</h2>${s?`<p style="font-weight:700">${{get:`Κατεβαίνει, ${U.n}%`,install:'Το κινητό θα σου ζητήσει να πατήσεις «Ενημέρωση».',allow:'Επίτρεψε στο Talk or Boom να εγκαθιστά εφαρμογές, γύρνα εδώ και πάτα ξανά Ενημέρωση.',no:'Η εγκατάσταση ακυρώθηκε.',err:'Δεν τα κατάφερε. Δες αν έχεις ίντερνετ και δοκίμασε ξανά.'}[s]}</p>`:U.list.length?`<div>${U.list.map(x=>`<p style="margin-bottom:6px">${esc(x)}</p>`).join('')}</div>`:''}${s==='get'?`<div class="bar"><i style="width:${U.n}%"></i></div>`:''}<p>Ενημέρωσε και τα δύο κινητά, γιατί θέλουν την ίδια έκδοση.</p>${busy?'':'<button class="btn r" data-go="upd">Ενημέρωση</button><button class="lnk" data-go="later">Αργότερα</button>'}</div></div>`};
+let asked=0;
+const check=async()=>{if(!window.Droid||Date.now()-asked<36e5||U?.st)return;asked=Date.now();try{const get=async p=>{const r=await fetch(FEED+p+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+ const f=await get('hub/feed.json');if(!(f.versionCode>Droid.code()))return;let l=[];try{l=(await get('changelog.json'))[0].changes_el.slice(0,4)}catch{}
+ U={name:f.versionName,url:f.apk,list:l,show:true,st:'',n:0};draw()}catch{asked=0}};
+const updated=(s,n)=>{if(!U)return;U.st=s;U.n=n;U.show=true;if(V==='home')draw()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+
 /* ---------- ροή ---------- */
 const lamps=()=>{const e=$('.lamp');if(!e)return;const t=Date.now()-e.dataset.h0,n=Math.floor(t/BL),on=t%BL<620;e.setAttribute('opacity',on?1:0);const x=G.mods[cur]?.s;if(x&&x.b!==n+1){x.b=n+1;snd('blink');buz([25])}};
 const finish=(res,why)=>{G.res=res;G.why=why;G.left=fmt(left());G.call=null;V='end';cur=null;dlg='';if(res==='win'){snd('win');buz([60,60,60,60,200]);const k=G.code[0],b=best();if(!b[k]||b[k]<G.left){b[k]=G.left;try{localStorage.setItem('salon.best2',JSON.stringify(b))}catch{}}}else{snd('boom');buz([900])}draw();if(res!=='win')fire()};
@@ -319,10 +331,11 @@ setInterval(tick,50);
 const go=x=>{
  if(x==='mute'){mute=!mute;try{localStorage.setItem('salon.mute',mute?'1':'0')}catch{}}
  else if(x==='start'){G.end=Date.now()+G.L.t*1000;G.bad=0;G.call=null;cur=null;V='bomb';last=''}
+ else if(x==='upd'){U.st='get';U.n=0;Droid.update(U.url)}else if(x==='later')U.show=false;
  else if(x==='quit')dlg='man';else if(x==='stay')dlg='';else if(x==='leave'){dlg='';V='home'}
  else{if(x==='enter')inp='';V=x}
  draw()};
-const back=()=>{if(dlg)dlg='';else if(V==='bomb'){release(true);if(cur!==null)cur=null;else dlg='bomb'}else if(V==='man'){if(pg)pg=null;else dlg='man'}else if(V==='ready')V='levels';else if(V==='home')return false;else V='home';draw();return true};
+const back=()=>{if(dlg)dlg='';else if(V==='home'&&U?.show&&U.st!=='get'&&U.st!=='install')U.show=false;else if(V==='bomb'){release(true);if(cur!==null)cur=null;else dlg='bomb'}else if(V==='man'){if(pg)pg=null;else dlg='man'}else if(V==='ready')V='levels';else if(V==='home')return false;else V='home';draw();return true};
 app.addEventListener('click',e=>{wake();const t=e.target.closest('[data-go],[data-lv],[data-n],[data-pg],[data-t],[data-a],[data-back],[data-an]');if(!t)return;const d=t.dataset;
  if(d.go)go(d.go);else if(d.lv){G=build(mkCode(d.lv));V='ready';draw()}
  else if(d.n){if(d.n==='x')inp=inp.slice(0,-1);else if(inp.length<6)inp+=d.n;if(okCode(inp)){B=build(inp);pg=null;V='man'}draw()}
@@ -335,8 +348,8 @@ addEventListener('pointerup',()=>release(false));addEventListener('pointercancel
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape')back();else if(V==='enter'&&/^\d$/.test(e.key)&&inp.length<6)app.querySelector(`[data-n="${e.key}"]`).click()});
 const IMG=[];for(const n of/*IMGS*/[])if(n){const i=new Image;i.src=window.IM?.[n]||`img/${n}.webp`;i.decode?.().catch(()=>{});IMG.push(i)}
-window.salon={back,build,mkCode,okCode,BY,M,get G(){return G},set(f){f(G);draw()}};
-draw();
+window.salon={updated,back,build,mkCode,okCode,BY,M,get G(){return G},set(f){f(G);draw()}};
+draw();check();
 }
 </script>
 </body>

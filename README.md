@@ -19,8 +19,10 @@ If any puzzle rule changes, raise `VER` in `src.html`, so that codes from anothe
 
 ## Release
 
-1. Raise `versionCode` and `versionName` in `android/AndroidManifest.xml` and edit `notes.md`.
+1. Raise `versionCode` and `versionName` in `android/AndroidManifest.xml` and edit `notes.md` and `changelog.json`.
 2. Actions → Build → Run workflow on `main`, with "Publish this version as a GitHub release" ticked.
+
+The release job also writes `hub/feed.json`. The game reads it at the start and offers the new version, with the text from `changelog.json` (`changes_el`). A version with "beta" in its name becomes a pre-release.
 
 Needs the secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`.
 
