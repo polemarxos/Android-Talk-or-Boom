@@ -5,6 +5,7 @@ want=$(curl -s https://raw.githubusercontent.com/polemarxos/Android-Talk-or-Boom
 have(){ adb shell dumpsys package $P | grep -oP 'versionCode=\K[0-9]+' | head -1; }
 # taps the button with this text, wherever it is
 press(){ adb shell uiautomator dump /sdcard/w.xml > /dev/null 2>&1; b=$(adb shell cat /sdcard/w.xml | grep -oiP "text=\"$1\"[^>]*bounds=\"\K[^\"]+" | head -1 | tr -c '0-9\n' ' '); [ -n "$b" ] || return 1; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
+adb shell settings put global hide_error_dialogs 1 # a slow launcher must not cover the game
 adb uninstall $P > /dev/null; adb install old.apk || exit 1; adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
 sleep 5; echo "installed $(have), released $want"; adb logcat -c
 # a fresh emulator updates Google Play services, and Android then closes the apps that use them: open it again
