@@ -1,5 +1,15 @@
 [
  {
+  "version": "1.0.0",
+  "date": "2027-01-01",
+  "changes": [
+   "Talk or Boom is out of beta. Nothing else changes in the game"
+  ],
+  "changes_el": [
+   "Το Talk or Boom βγαίνει από beta. Το παιχνίδι μένει ίδιο"
+  ]
+ },
+ {
   "version": "0.4.0-beta",
   "date": "2026-12-31",
   "changes": [

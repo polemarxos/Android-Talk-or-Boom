@@ -1,4 +1,4 @@
-First beta of Talk or Boom, a bomb game for two phones.
+Talk or Boom is out of beta. The game is the same as in 0.4.0-beta: a bomb game for two phones.
 
 - 8 puzzles, 4 difficulty levels and a radio that calls at the worst moment
 - The manual changes with every bomb
